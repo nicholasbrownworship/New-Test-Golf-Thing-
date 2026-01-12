@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Quick Golf Card</title>
+  <style>
+    :root{
+      --bg:#0b1210; --panel:#121b16; --ink:#eef6f0; --muted:#a9c1b4;
+      --accent:#39d98a; --warn:#ffcc66; --bad:#ff6b6b; --good:#6bffb5;
+      --ring: rgba(57,217,138,.35);
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 800px at 20% 0%, #112219 0%, var(--bg) 55%, #070b09 100%);
+      color:var(--ink);
+      padding:16px;
+    }
+    .wrap{max-width:920px;margin:0 auto;display:grid;gap:14px}
+    header{
+      display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;
+      padding:14px 14px;border:1px solid rgba(255,255,255,.08);
+      background: linear-gradient(180deg, rgba(18,27,22,.9), rgba(18,27,22,.6));
+      border-radius:14px;
+    }
+    h1{margin:0;font-size:18px;letter-spacing:.2px}
+    .sub{color:var(--muted);font-size:12px}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
+    @media (max-width: 860px){ .grid{grid-template-columns:1fr} }
+    .card{
+      background: rgba(18,27,22,.75);
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:14px;
+      padding:14px;
+      box-shadow: 0 12px 30px rgba(0,0,0,.28);
+    }
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+    @media (max-width: 520px){ .row{grid-template-columns:1fr} }
+    label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}
+    select,input,button,textarea{
+      width:100%; padding:12px 12px; border-radius:12px;
+      border:1px solid rgba(255,255,255,.10);
+      background: rgba(8,12,10,.65);
+      color:var(--ink);
+      outline:none;
+    }
+    textarea{min-height:88px;resize:vertical}
+    select:focus,input:focus,textarea:focus{box-shadow:0 0 0 4px var(--ring)}
+    .kpi{
+      display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px
+    }
+    .pill{
+      padding:12px;border-radius:14px;
+      border:1px solid rgba(255,255,255,.08);
+      background: rgba(8,12,10,.40);
+    }
+    .pill .t{font-size:12px;color:var(--muted);margin-bottom:6px}
+    .pill .v{font-size:18px;font-weight:700;letter-spacing:.2px}
+    .big{
+      margin-top:10px;
+      display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+      padding:14px;border-radius:14px;
+      border:1px solid rgba(57,217,138,.28);
+      background: linear-gradient(180deg, rgba(57,217,138,.12), rgba(8,12,10,.35));
+    }
+    .big .label{color:var(--muted);font-size:12px}
+    .big .club{font-size:22px;font-weight:900}
+    .tag{
+      font-size:12px;padding:6px 10px;border-radius:999px;border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04); color:var(--muted)
+    }
+    .tag.good{border-color: rgba(107,255,181,.35); color: var(--good)}
+    .tag.warn{border-color: rgba(255,204,102,.35); color: var(--warn)}
+    .tag.bad{border-color: rgba(255,107,107,.35); color: var(--bad)}
+    .footer{
+      display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;
+      margin-top:10px
+    }
+    button{
+      cursor:pointer;
+      background: linear-gradient(180deg, rgba(57,217,138,.22), rgba(57,217,138,.10));
+      border:1px solid rgba(57,217,138,.35);
+      font-weight:700;
+    }
+    button.secondary{
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.10);
+      color:var(--muted);
+      font-weight:600;
+    }
+    .small{font-size:12px;color:var(--muted);line-height:1.35}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="courseName">Quick Golf Card</h1>
+      <div class="sub">Offline-friendly yardage + club picker • edit one tiny block to customize</div>
+    </div>
+    <div class="sub mono" id="savedHint">Autosaves notes to this device</div>
+  </header>
+
+  <div class="grid">
+    <section class="card">
+      <div class="row">
+        <div>
+          <label for="hole">Hole</label>
+          <select id="hole"></select>
+        </div>
+        <div>
+          <label for="toPin">To Pin (yds)</label>
+          <input id="toPin" inputmode="numeric" placeholder="e.g. 152" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <div>
+          <label for="wind">Wind (optional)</label>
+          <select id="wind">
+            <option value="0">Calm</option>
+            <option value="-10">Tailwind (plays -10)</option>
+            <option value="-5">Tailwind (plays -5)</option>
+            <option value="5">Headwind (plays +5)</option>
+            <option value="10">Headwind (plays +10)</option>
+          </select>
+        </div>
+        <div>
+          <label for="lie">Lie / Trouble (optional)</label>
+          <select id="lie">
+            <option value="0">Normal</option>
+            <option value="5">Downhill / flyer risk (+5)</option>
+            <option value="8">Rough / heavy (+8)</option>
+            <option value="12">Punch-out / keep low (+12)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="big">
+        <div>
+          <div class="label">Suggested club (simple carry chart)</div>
+          <div class="club" id="clubOut">—</div>
+        </div>
+        <div class="tag" id="confidence">Enter yardage</div>
+      </div>
+
+      <div class="kpi">
+        <div class="pill">
+          <div class="t">Green: Front / Mid / Back</div>
+          <div class="v" id="fmb">—</div>
+        </div>
+        <div class="pill">
+          <div class="t">Safe miss</div>
+          <div class="v" id="miss">—</div>
+        </div>
+      </div>
+
+      <div style="margin-top:10px">
+        <label for="notes">Quick notes (saved per-hole)</label>
+        <textarea id="notes" placeholder="Bailout short-right. Don’t miss left. If pin back, play to middle."></textarea>
+      </div>
+
+      <div class="footer">
+        <div class="small" id="playsLike">Plays like: —</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button class="secondary" id="clear">Clear notes</button>
+          <button id="copy">Copy card</button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="card">
+      <div class="small">
+        <div style="font-weight:800;color:var(--ink);margin-bottom:6px">How it helps (fast)</div>
+        <ul style="margin:0;padding-left:18px;color:var(--muted);line-height:1.5">
+          <li>Pick hole → you get <b>Front/Mid/Back</b> and <b>safe miss</b>.</li>
+          <li>Type <b>to-pin</b> → adds wind/lie → suggests a club.</li>
+          <li>Notes are saved <b>offline</b> on this device.</li>
+        </ul>
+        <hr style="border:0;border-top:1px solid rgba(255,255,255,.08);margin:14px 0">
+        <div style="font-weight:800;color:var(--ink);margin-bottom:6px">Tiny edits (optional)</div>
+        <div class="small">
+          1) Change <span class="mono">COURSE.name</span><br/>
+          2) Update your <span class="mono">CARRY_CHART</span><br/>
+          3) Update the <span class="mono">holes</span> list when you feel like it
+        </div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<script>
+/* ====== EDIT THIS LITTLE BLOCK (optional) ====== */
+const COURSE = {
+  name: "Quick Golf Card — Sample Course",
+  holes: [
+    { n: 1, par: 4, tee: 392, front: 138, mid: 151, back: 164, miss: "Short-Right" },
+    { n: 2, par: 3, tee: 168, front: 154, mid: 168, back: 182, miss: "Short" },
+    { n: 3, par: 5, tee: 512, front: 94,  mid: 106, back: 118, miss: "Right" },
+    { n: 4, par: 4, tee: 410, front: 162, mid: 175, back: 188, miss: "Short-Left" },
+    { n: 5, par: 4, tee: 365, front: 112, mid: 125, back: 138, miss: "Center" },
+    { n: 6, par: 3, tee: 202, front: 183, mid: 198, back: 213, miss: "Short" },
+    { n: 7, par: 4, tee: 430, front: 148, mid: 161, back: 174, miss: "Right" },
+    { n: 8, par: 5, tee: 540, front: 78,  mid: 92,  back: 106, miss: "Short-Right" },
+    { n: 9, par: 4, tee: 402, front: 133, mid: 147, back: 161, miss: "Left" },
+  ]
+};
+
+// Simple carry chart (yards). Edit to your numbers.
+const CARRY_CHART = [
+  { club: "LW", carry: 75 },
+  { club: "SW", carry: 90 },
+  { club: "GW", carry: 105 },
+  { club: "PW", carry: 120 },
+  { club: "9i", carry: 132 },
+  { club: "8i", carry: 145 },
+  { club: "7i", carry: 158 },
+  { club: "6i", carry: 170 },
+  { club: "5i", carry: 182 },
+  { club: "4i", carry: 195 },
+  { club: "3H", carry: 210 },
+  { club: "5W", carry: 225 },
+  { club: "3W", carry: 240 },
+  { club: "Driver", carry: 260 },
+];
+/* ====== END EDIT BLOCK ====== */
+
+const el = (id) => document.getElementById(id);
+const holeSel = el("hole");
+const toPin = el("toPin");
+const wind = el("wind");
+const lie = el("lie");
+const notes = el("notes");
+
+const clubOut = el("clubOut");
+const confidence = el("confidence");
+const fmb = el("fmb");
+const miss = el("miss");
+const playsLike = el("playsLike");
+
+const KEY = "quick_golf_card_notes_v1";
+
+el("courseName").textContent = COURSE.name;
+
+function loadNotesMap(){
+  try { return JSON.parse(localStorage.getItem(KEY) || "{}"); }
+  catch { return {}; }
+}
+function saveNotesMap(map){
+  localStorage.setItem(KEY, JSON.stringify(map));
+  el("savedHint").textContent = "Saved ✓";
+  setTimeout(()=> el("savedHint").textContent = "Autosaves notes to this device", 900);
+}
+
+function populateHoles(){
+  holeSel.innerHTML = COURSE.holes.map(h => {
+    const label = `Hole ${h.n} • Par ${h.par} • ${h.tee}y`;
+    return `<option value="${h.n}">${label}</option>`;
+  }).join("");
+}
+
+function currentHole(){
+  const n = Number(holeSel.value);
+  return COURSE.holes.find(h => h.n === n) || COURSE.holes[0];
+}
+
+function nearestClub(target){
+  // pick club with carry closest to target (simple)
+  let best = CARRY_CHART[0];
+  let bestDiff = Math.abs(target - best.carry);
+  for(const c of CARRY_CHART){
+    const d = Math.abs(target - c.carry);
+    if(d < bestDiff){ best = c; bestDiff = d; }
+  }
+  return { ...best, diff: bestDiff };
+}
+
+function compute(){
+  const h = currentHole();
+  fmb.textContent = `${h.front} / ${h.mid} / ${h.back}`;
+  miss.textContent = h.miss || "—";
+
+  const raw = Number(String(toPin.value).replace(/[^\d]/g,""));
+  const w = Number(wind.value || 0);
+  const l = Number(lie.value || 0);
+
+  if(!raw){
+    clubOut.textContent = "—";
+    confidence.textContent = "Enter yardage";
+    confidence.className = "tag";
+    playsLike.textContent = "Plays like: —";
+    return;
+  }
+
+  const play = raw + w + l;
+  playsLike.textContent = `Plays like: ${play}y (raw ${raw} + wind ${w} + lie ${l})`;
+
+  const pick = nearestClub(play);
+  clubOut.textContent = pick.club;
+
+  // confidence tags based on diff
+  let cls = "tag good", text = "Dialed";
+  if(pick.diff > 12) { cls = "tag bad"; text = "Big gap (adjust)"; }
+  else if(pick.diff > 6) { cls = "tag warn"; text = "Close enough"; }
+
+  confidence.textContent = `${text} • Δ ${pick.diff}y`;
+  confidence.className = cls;
+}
+
+function loadHoleNotes(){
+  const map = loadNotesMap();
+  const h = currentHole();
+  notes.value = map[String(h.n)] || "";
+}
+
+function bind(){
+  holeSel.addEventListener("change", () => {
+    loadHoleNotes();
+    compute();
+  });
+  [toPin, wind, lie].forEach(x => x.addEventListener("input", compute));
+  notes.addEventListener("input", () => {
+    const map = loadNotesMap();
+    map[String(currentHole().n)] = notes.value;
+    saveNotesMap(map);
+  });
+
+  el("clear").addEventListener("click", () => {
+    const map = loadNotesMap();
+    delete map[String(currentHole().n)];
+    saveNotesMap(map);
+    notes.value = "";
+  });
+
+  el("copy").addEventListener("click", async () => {
+    const h = currentHole();
+    const raw = Number(String(toPin.value).replace(/[^\d]/g,"")) || 0;
+    const w = Number(wind.value || 0);
+    const l = Number(lie.value || 0);
+    const play = raw ? (raw + w + l) : 0;
+
+    const text =
+`Hole ${h.n} (Par ${h.par}, ${h.tee}y)
+Green F/M/B: ${h.front}/${h.mid}/${h.back}
+Safe miss: ${h.miss}
+To pin: ${raw}y • Plays like: ${play}y
+Suggested club: ${clubOut.textContent}
+Notes: ${notes.value || "-"}`;
+
+    try{
+      await navigator.clipboard.writeText(text);
+      el("savedHint").textContent = "Copied ✓";
+      setTimeout(()=> el("savedHint").textContent = "Autosaves notes to this device", 900);
+    }catch{
+      alert("Copy failed (browser permissions).");
+    }
+  });
+}
+
+populateHoles();
+holeSel.value = COURSE.holes[0]?.n || 1;
+loadHoleNotes();
+bind();
+compute();
+</script>
+</body>
+</html>
