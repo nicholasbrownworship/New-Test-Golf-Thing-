@@ -17,17 +17,17 @@
       color:var(--ink);
       padding:16px;
     }
-    .wrap{max-width:920px;margin:0 auto;display:grid;gap:14px}
+    .wrap{max-width:980px;margin:0 auto;display:grid;gap:14px}
     header{
       display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;
-      padding:14px 14px;border:1px solid rgba(255,255,255,.08);
+      padding:14px;border:1px solid rgba(255,255,255,.08);
       background: linear-gradient(180deg, rgba(18,27,22,.9), rgba(18,27,22,.6));
       border-radius:14px;
     }
     h1{margin:0;font-size:18px;letter-spacing:.2px}
     .sub{color:var(--muted);font-size:12px}
     .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px}
-    @media (max-width: 860px){ .grid{grid-template-columns:1fr} }
+    @media (max-width: 900px){ .grid{grid-template-columns:1fr} }
     .card{
       background: rgba(18,27,22,.75);
       border:1px solid rgba(255,255,255,.08);
@@ -47,16 +47,14 @@
     }
     textarea{min-height:88px;resize:vertical}
     select:focus,input:focus,textarea:focus{box-shadow:0 0 0 4px var(--ring)}
-    .kpi{
-      display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px
-    }
+    .kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
     .pill{
       padding:12px;border-radius:14px;
       border:1px solid rgba(255,255,255,.08);
       background: rgba(8,12,10,.40);
     }
     .pill .t{font-size:12px;color:var(--muted);margin-bottom:6px}
-    .pill .v{font-size:18px;font-weight:700;letter-spacing:.2px}
+    .pill .v{font-size:18px;font-weight:800;letter-spacing:.2px}
     .big{
       margin-top:10px;
       display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
@@ -81,16 +79,22 @@
       cursor:pointer;
       background: linear-gradient(180deg, rgba(57,217,138,.22), rgba(57,217,138,.10));
       border:1px solid rgba(57,217,138,.35);
-      font-weight:700;
+      font-weight:800;
     }
     button.secondary{
       background: rgba(255,255,255,.04);
       border:1px solid rgba(255,255,255,.10);
       color:var(--muted);
-      font-weight:600;
+      font-weight:700;
     }
     .small{font-size:12px;color:var(--muted);line-height:1.35}
     .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace}
+    details{border:1px solid rgba(255,255,255,.08); border-radius:14px; padding:10px; background: rgba(8,12,10,.28)}
+    summary{cursor:pointer; color:var(--ink); font-weight:800; user-select:none}
+    .clubgrid{display:grid; grid-template-columns:1fr 110px; gap:8px; margin-top:10px}
+    .clubrow{display:contents}
+    .clubname{padding:10px 12px; border:1px solid rgba(255,255,255,.10); border-radius:12px; background: rgba(8,12,10,.40)}
+    .clubinput{padding:10px 12px}
   </style>
 </head>
 <body>
@@ -98,9 +102,9 @@
   <header>
     <div>
       <h1 id="courseName">Quick Golf Card</h1>
-      <div class="sub">Offline-friendly yardage + club picker • edit one tiny block to customize</div>
+      <div class="sub">Dynamic remaining F/M/B + editable stock club carries • offline-friendly</div>
     </div>
-    <div class="sub mono" id="savedHint">Autosaves notes to this device</div>
+    <div class="sub mono" id="savedHint">Autosaves club chart + notes to this device</div>
   </header>
 
   <div class="grid">
@@ -111,36 +115,51 @@
           <select id="hole"></select>
         </div>
         <div>
-          <label for="toPin">To Pin (yds)</label>
-          <input id="toPin" inputmode="numeric" placeholder="e.g. 152" />
+          <label for="toPin">To Pin (remaining, yds)</label>
+          <input id="toPin" inputmode="numeric" placeholder="e.g. 90" />
         </div>
       </div>
 
       <div class="row" style="margin-top:10px">
         <div>
-          <label for="wind">Wind (optional)</label>
-          <select id="wind">
-            <option value="0">Calm</option>
-            <option value="-10">Tailwind (plays -10)</option>
-            <option value="-5">Tailwind (plays -5)</option>
-            <option value="5">Headwind (plays +5)</option>
-            <option value="10">Headwind (plays +10)</option>
+          <label for="pinPos">Pin position</label>
+          <select id="pinPos">
+            <option value="front">Front</option>
+            <option value="mid" selected>Middle</option>
+            <option value="back">Back</option>
           </select>
         </div>
         <div>
-          <label for="lie">Lie / Trouble (optional)</label>
+          <label for="greenDepth">Green depth (yds)</label>
+          <input id="greenDepth" inputmode="numeric" placeholder="e.g. 30" />
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:10px">
+        <div>
+          <label for="wind">Wind adjust (yds)</label>
+          <select id="wind">
+            <option value="0">Calm (0)</option>
+            <option value="-10">Tailwind (-10)</option>
+            <option value="-5">Tailwind (-5)</option>
+            <option value="5">Headwind (+5)</option>
+            <option value="10">Headwind (+10)</option>
+          </select>
+        </div>
+        <div>
+          <label for="lie">Lie/trouble adjust (yds)</label>
           <select id="lie">
-            <option value="0">Normal</option>
-            <option value="5">Downhill / flyer risk (+5)</option>
+            <option value="0">Normal (0)</option>
+            <option value="5">Downhill / flyer (+5)</option>
             <option value="8">Rough / heavy (+8)</option>
-            <option value="12">Punch-out / keep low (+12)</option>
+            <option value="12">Punch / keep low (+12)</option>
           </select>
         </div>
       </div>
 
       <div class="big">
         <div>
-          <div class="label">Suggested club (simple carry chart)</div>
+          <div class="label">Suggested club (your editable stock carries)</div>
           <div class="club" id="clubOut">—</div>
         </div>
         <div class="tag" id="confidence">Enter yardage</div>
@@ -148,7 +167,7 @@
 
       <div class="kpi">
         <div class="pill">
-          <div class="t">Green: Front / Mid / Back</div>
+          <div class="t">Remaining: Front / Mid / Back</div>
           <div class="v" id="fmb">—</div>
         </div>
         <div class="pill">
@@ -172,44 +191,68 @@
     </section>
 
     <aside class="card">
-      <div class="small">
-        <div style="font-weight:800;color:var(--ink);margin-bottom:6px">How it helps (fast)</div>
-        <ul style="margin:0;padding-left:18px;color:var(--muted);line-height:1.5">
-          <li>Pick hole → you get <b>Front/Mid/Back</b> and <b>safe miss</b>.</li>
-          <li>Type <b>to-pin</b> → adds wind/lie → suggests a club.</li>
-          <li>Notes are saved <b>offline</b> on this device.</li>
-        </ul>
-        <hr style="border:0;border-top:1px solid rgba(255,255,255,.08);margin:14px 0">
-        <div style="font-weight:800;color:var(--ink);margin-bottom:6px">Tiny edits (optional)</div>
-        <div class="small">
-          1) Change <span class="mono">COURSE.name</span><br/>
-          2) Update your <span class="mono">CARRY_CHART</span><br/>
-          3) Update the <span class="mono">holes</span> list when you feel like it
+      <details open>
+        <summary>Stock club carries (tap to edit)</summary>
+        <div class="small" style="margin-top:6px">
+          These save locally on your device. Put in your “stock carry” numbers (not total).
         </div>
-      </div>
+        <div id="clubEditor" class="clubgrid"></div>
+        <div style="display:flex; gap:10px; margin-top:10px">
+          <button class="secondary" id="resetClubs">Reset defaults</button>
+          <button id="saveClubs">Save club chart</button>
+        </div>
+      </details>
+
+      <div style="height:12px"></div>
+
+      <details>
+        <summary>How Remaining F/M/B works</summary>
+        <div class="small" style="margin-top:8px">
+          <div><b>To Pin</b> is your current remaining yardage.</div>
+          <div style="margin-top:6px">
+            We estimate remaining <b>Front/Mid/Back</b> by shifting around To Pin based on:
+            <ul style="margin:6px 0 0; padding-left:18px; line-height:1.5">
+              <li><b>Green depth</b> (default 30y)</li>
+              <li><b>Pin position</b> (Front/Mid/Back)</li>
+            </ul>
+          </div>
+          <div style="margin-top:6px">
+            Example: To Pin = 90, depth = 30, pin = Mid → Front ≈ 75, Mid = 90, Back ≈ 105.
+          </div>
+        </div>
+      </details>
     </aside>
   </div>
 </div>
 
 <script>
-/* ====== EDIT THIS LITTLE BLOCK (optional) ====== */
+/* ====== OPTIONAL: EDIT COURSE HOLES (safe miss + par only) ====== */
 const COURSE = {
-  name: "Quick Golf Card — Sample Course",
+  name: "Quick Golf Card",
   holes: [
-    { n: 1, par: 4, tee: 392, front: 138, mid: 151, back: 164, miss: "Short-Right" },
-    { n: 2, par: 3, tee: 168, front: 154, mid: 168, back: 182, miss: "Short" },
-    { n: 3, par: 5, tee: 512, front: 94,  mid: 106, back: 118, miss: "Right" },
-    { n: 4, par: 4, tee: 410, front: 162, mid: 175, back: 188, miss: "Short-Left" },
-    { n: 5, par: 4, tee: 365, front: 112, mid: 125, back: 138, miss: "Center" },
-    { n: 6, par: 3, tee: 202, front: 183, mid: 198, back: 213, miss: "Short" },
-    { n: 7, par: 4, tee: 430, front: 148, mid: 161, back: 174, miss: "Right" },
-    { n: 8, par: 5, tee: 540, front: 78,  mid: 92,  back: 106, miss: "Short-Right" },
-    { n: 9, par: 4, tee: 402, front: 133, mid: 147, back: 161, miss: "Left" },
+    { n: 1, par: 4, miss: "Short-Right" },
+    { n: 2, par: 3, miss: "Short" },
+    { n: 3, par: 5, miss: "Right" },
+    { n: 4, par: 4, miss: "Short-Left" },
+    { n: 5, par: 4, miss: "Center" },
+    { n: 6, par: 3, miss: "Short" },
+    { n: 7, par: 4, miss: "Right" },
+    { n: 8, par: 5, miss: "Short-Right" },
+    { n: 9, par: 4, miss: "Left" },
+    { n:10, par: 4, miss: "Right" },
+    { n:11, par: 5, miss: "Short" },
+    { n:12, par: 3, miss: "Center" },
+    { n:13, par: 4, miss: "Left" },
+    { n:14, par: 4, miss: "Short-Right" },
+    { n:15, par: 5, miss: "Right" },
+    { n:16, par: 3, miss: "Short" },
+    { n:17, par: 4, miss: "Center" },
+    { n:18, par: 4, miss: "Left" },
   ]
 };
+/* ====== END OPTIONAL EDIT ====== */
 
-// Simple carry chart (yards). Edit to your numbers.
-const CARRY_CHART = [
+const DEFAULT_CLUBS = [
   { club: "LW", carry: 75 },
   { club: "SW", carry: 90 },
   { club: "GW", carry: 105 },
@@ -225,11 +268,13 @@ const CARRY_CHART = [
   { club: "3W", carry: 240 },
   { club: "Driver", carry: 260 },
 ];
-/* ====== END EDIT BLOCK ====== */
 
 const el = (id) => document.getElementById(id);
+
 const holeSel = el("hole");
 const toPin = el("toPin");
+const pinPos = el("pinPos");
+const greenDepth = el("greenDepth");
 const wind = el("wind");
 const lie = el("lie");
 const notes = el("notes");
@@ -240,23 +285,27 @@ const fmb = el("fmb");
 const miss = el("miss");
 const playsLike = el("playsLike");
 
-const KEY = "quick_golf_card_notes_v1";
+const clubEditor = el("clubEditor");
+
+const NOTES_KEY = "quick_golf_notes_v2";
+const CLUBS_KEY = "quick_golf_clubs_v2";
+const GREEN_KEY = "quick_golf_green_settings_v2";
 
 el("courseName").textContent = COURSE.name;
 
-function loadNotesMap(){
-  try { return JSON.parse(localStorage.getItem(KEY) || "{}"); }
-  catch { return {}; }
+function loadJson(key, fallback){
+  try { return JSON.parse(localStorage.getItem(key) || ""); }
+  catch { return fallback; }
 }
-function saveNotesMap(map){
-  localStorage.setItem(KEY, JSON.stringify(map));
+function saveJson(key, value){
+  localStorage.setItem(key, JSON.stringify(value));
   el("savedHint").textContent = "Saved ✓";
-  setTimeout(()=> el("savedHint").textContent = "Autosaves notes to this device", 900);
+  setTimeout(()=> el("savedHint").textContent = "Autosaves club chart + notes to this device", 900);
 }
 
 function populateHoles(){
   holeSel.innerHTML = COURSE.holes.map(h => {
-    const label = `Hole ${h.n} • Par ${h.par} • ${h.tee}y`;
+    const label = `Hole ${h.n} • Par ${h.par}`;
     return `<option value="${h.n}">${label}</option>`;
   }).join("");
 }
@@ -266,27 +315,118 @@ function currentHole(){
   return COURSE.holes.find(h => h.n === n) || COURSE.holes[0];
 }
 
-function nearestClub(target){
-  // pick club with carry closest to target (simple)
-  let best = CARRY_CHART[0];
+function sanitizeYards(value){
+  const n = Number(String(value).replace(/[^\d]/g,""));
+  return Number.isFinite(n) ? n : 0;
+}
+
+function getClubs(){
+  const clubs = loadJson(CLUBS_KEY, null);
+  if(!clubs || !Array.isArray(clubs) || !clubs.length) return structuredClone(DEFAULT_CLUBS);
+  // basic sanity: keep only valid rows
+  return clubs
+    .filter(x => x && typeof x.club === "string")
+    .map(x => ({ club: x.club, carry: sanitizeYards(x.carry) }))
+    .filter(x => x.carry > 0);
+}
+
+function renderClubEditor(){
+  const clubs = getClubs();
+  clubEditor.innerHTML = "";
+
+  clubs.forEach((c, idx) => {
+    const name = document.createElement("div");
+    name.className = "clubname";
+    name.textContent = c.club;
+
+    const input = document.createElement("input");
+    input.className = "clubinput";
+    input.type = "number";
+    input.min = "1";
+    input.step = "1";
+    input.value = c.carry;
+    input.dataset.index = String(idx);
+
+    clubEditor.appendChild(name);
+    clubEditor.appendChild(input);
+  });
+}
+
+function readClubEditor(){
+  const clubs = getClubs();
+  const inputs = [...clubEditor.querySelectorAll("input")];
+  inputs.forEach(inp => {
+    const idx = Number(inp.dataset.index);
+    const v = sanitizeYards(inp.value);
+    if(clubs[idx]) clubs[idx].carry = v;
+  });
+  return clubs.filter(c => c.carry > 0);
+}
+
+function nearestClub(target, clubs){
+  let best = clubs[0];
   let bestDiff = Math.abs(target - best.carry);
-  for(const c of CARRY_CHART){
+  for(const c of clubs){
     const d = Math.abs(target - c.carry);
     if(d < bestDiff){ best = c; bestDiff = d; }
   }
   return { ...best, diff: bestDiff };
 }
 
+function computeRemainingFMB(toPinYds, depthYds, pin){
+  // depth = front-to-back green depth in yards
+  const depth = Math.max(10, Math.min(60, depthYds || 30)); // keep reasonable
+  // approximate pin distance from front edge
+  const pinFromFront =
+    pin === "front" ? 5 :
+    pin === "back"  ? (depth - 5) :
+    depth / 2;
+
+  const midFromFront = depth / 2;
+  const backFromFront = depth;
+
+  // remaining to (front / mid / back) relative to current "to pin"
+  // If you're X to pin, then you're (X - pinFromFront) to front edge, etc.
+  const toFront = Math.max(0, Math.round(toPinYds - pinFromFront));
+  const toMid   = Math.max(0, Math.round(toPinYds - pinFromFront + midFromFront));
+  const toBack  = Math.max(0, Math.round(toPinYds - pinFromFront + backFromFront));
+
+  return { toFront, toMid, toBack, depth, pinFromFront: Math.round(pinFromFront) };
+}
+
+function loadHoleNotes(){
+  const map = loadJson(NOTES_KEY, {});
+  notes.value = map[String(currentHole().n)] || "";
+}
+
+function saveHoleNotes(){
+  const map = loadJson(NOTES_KEY, {});
+  map[String(currentHole().n)] = notes.value;
+  saveJson(NOTES_KEY, map);
+}
+
+function loadGreenSettings(){
+  const data = loadJson(GREEN_KEY, null) || {};
+  if(data.pinPos) pinPos.value = data.pinPos;
+  if(data.greenDepth) greenDepth.value = data.greenDepth;
+}
+function saveGreenSettings(){
+  saveJson(GREEN_KEY, { pinPos: pinPos.value, greenDepth: sanitizeYards(greenDepth.value) || 30 });
+}
+
 function compute(){
   const h = currentHole();
-  fmb.textContent = `${h.front} / ${h.mid} / ${h.back}`;
   miss.textContent = h.miss || "—";
 
-  const raw = Number(String(toPin.value).replace(/[^\d]/g,""));
+  const raw = sanitizeYards(toPin.value);
   const w = Number(wind.value || 0);
   const l = Number(lie.value || 0);
 
+  const depth = sanitizeYards(greenDepth.value) || 30;
+  const pin = pinPos.value || "mid";
+
   if(!raw){
+    fmb.textContent = "—";
     clubOut.textContent = "—";
     confidence.textContent = "Enter yardage";
     confidence.className = "tag";
@@ -294,13 +434,25 @@ function compute(){
     return;
   }
 
+  // First: remaining F/M/B (based on raw remaining)
+  const rem = computeRemainingFMB(raw, depth, pin);
+  fmb.textContent = `${rem.toFront} / ${rem.toMid} / ${rem.toBack}`;
+
+  // Second: club suggestion based on adjusted plays-like distance to pin
   const play = raw + w + l;
   playsLike.textContent = `Plays like: ${play}y (raw ${raw} + wind ${w} + lie ${l})`;
 
-  const pick = nearestClub(play);
+  const clubs = getClubs();
+  if(!clubs.length){
+    clubOut.textContent = "—";
+    confidence.textContent = "Add club carries";
+    confidence.className = "tag warn";
+    return;
+  }
+
+  const pick = nearestClub(play, clubs);
   clubOut.textContent = pick.club;
 
-  // confidence tags based on diff
   let cls = "tag good", text = "Dialed";
   if(pick.diff > 12) { cls = "tag bad"; text = "Big gap (adjust)"; }
   else if(pick.diff > 6) { cls = "tag warn"; text = "Close enough"; }
@@ -309,59 +461,90 @@ function compute(){
   confidence.className = cls;
 }
 
-function loadHoleNotes(){
-  const map = loadNotesMap();
-  const h = currentHole();
-  notes.value = map[String(h.n)] || "";
-}
-
 function bind(){
   holeSel.addEventListener("change", () => {
     loadHoleNotes();
     compute();
   });
+
   [toPin, wind, lie].forEach(x => x.addEventListener("input", compute));
-  notes.addEventListener("input", () => {
-    const map = loadNotesMap();
-    map[String(currentHole().n)] = notes.value;
-    saveNotesMap(map);
+
+  pinPos.addEventListener("change", () => {
+    saveGreenSettings();
+    compute();
   });
 
+  greenDepth.addEventListener("input", () => {
+    saveGreenSettings();
+    compute();
+  });
+
+  notes.addEventListener("input", saveHoleNotes);
+
   el("clear").addEventListener("click", () => {
-    const map = loadNotesMap();
+    const map = loadJson(NOTES_KEY, {});
     delete map[String(currentHole().n)];
-    saveNotesMap(map);
+    saveJson(NOTES_KEY, map);
     notes.value = "";
   });
 
   el("copy").addEventListener("click", async () => {
     const h = currentHole();
-    const raw = Number(String(toPin.value).replace(/[^\d]/g,"")) || 0;
+    const raw = sanitizeYards(toPin.value);
     const w = Number(wind.value || 0);
     const l = Number(lie.value || 0);
     const play = raw ? (raw + w + l) : 0;
 
+    const depth = sanitizeYards(greenDepth.value) || 30;
+    const pin = pinPos.value || "mid";
+    const rem = raw ? computeRemainingFMB(raw, depth, pin) : null;
+
     const text =
-`Hole ${h.n} (Par ${h.par}, ${h.tee}y)
-Green F/M/B: ${h.front}/${h.mid}/${h.back}
-Safe miss: ${h.miss}
+`Hole ${h.n} (Par ${h.par})
+Safe miss: ${h.miss || "-"}
 To pin: ${raw}y • Plays like: ${play}y
+Remaining F/M/B: ${rem ? `${rem.toFront}/${rem.toMid}/${rem.toBack}` : "-"}
+Pin: ${pin} • Green depth: ${depth}y
 Suggested club: ${clubOut.textContent}
 Notes: ${notes.value || "-"}`;
 
     try{
       await navigator.clipboard.writeText(text);
       el("savedHint").textContent = "Copied ✓";
-      setTimeout(()=> el("savedHint").textContent = "Autosaves notes to this device", 900);
+      setTimeout(()=> el("savedHint").textContent = "Autosaves club chart + notes to this device", 900);
     }catch{
       alert("Copy failed (browser permissions).");
     }
   });
-}
-  
 
+  el("resetClubs").addEventListener("click", () => {
+    saveJson(CLUBS_KEY, structuredClone(DEFAULT_CLUBS));
+    renderClubEditor();
+    compute();
+  });
+
+  el("saveClubs").addEventListener("click", () => {
+    const clubs = readClubEditor();
+    saveJson(CLUBS_KEY, clubs);
+    compute();
+  });
+
+  // Save on the fly when editing club inputs (nice UX)
+  clubEditor.addEventListener("input", () => {
+    const clubs = readClubEditor();
+    localStorage.setItem(CLUBS_KEY, JSON.stringify(clubs));
+    compute();
+  });
+}
+
+/* boot */
 populateHoles();
 holeSel.value = COURSE.holes[0]?.n || 1;
+
+loadGreenSettings();
+if(!greenDepth.value) greenDepth.value = "30";
+
+renderClubEditor();
 loadHoleNotes();
 bind();
 compute();
